@@ -25,3 +25,51 @@ package "DatabaseConnection" {
         + {static} getInstance() : DatabaseConnection
     }
 }
+
+' ==========================================
+' CREATION DES COMPTES BANCAIRES - FACTORY
+' ==========================================
+
+package "Factory" #FFEDD5 {
+
+    class BankAccountFactory <<Simple Factory>> {
+        + {static} createBankAccount(type : String) : BankAccount
+    }
+
+    BankAccountFactory ..> CurrentAccount : create
+    BankAccountFactory ..> SavingsAccount : create
+
+}
+
+' ==========================================
+' COUCHE MODELE
+' ==========================================
+
+package "Model" #FEF3C7 {
+
+    abstract class Account {
+        - id : int
+        - accountNumber : String
+        - solde : BigDecimal
+        - clientId : int
+
+        + getId() : int
+        + getAccountNumber() : String
+        + getSolde() : BigDecimal
+        + getClientId() : int
+        + deposit(amount : BigDecimal) : void
+        + withdrawal(amount : BigDecimal) : void
+    }
+
+    class CurrentAccount {
+
+    }
+
+    class SavingsAccount {
+        - interestRate : BigDecimal
+    }
+
+    Account <|-- CurrentAccount
+    Account <|-- SavingsAccount
+
+}
