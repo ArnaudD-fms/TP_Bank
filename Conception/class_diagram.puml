@@ -36,9 +36,6 @@ package "Factory" #FFEDD5 {
         + {static} createBankAccount(type : String) : BankAccount
     }
 
-    BankAccountFactory ..> CurrentAccount : create
-    BankAccountFactory ..> SavingsAccount : create
-
 }
 
 ' ==========================================
@@ -57,8 +54,6 @@ package "Model" #FEF3C7 {
         + getAccountNumber() : String
         + getSolde() : BigDecimal
         + getClientId() : int
-        + deposit(amount : BigDecimal) : void
-        + withdrawal(amount : BigDecimal) : void
     }
 
     class CurrentAccount {
@@ -69,7 +64,178 @@ package "Model" #FEF3C7 {
         - interestRate : BigDecimal
     }
 
-    Account <|-- CurrentAccount
-    Account <|-- SavingsAccount
+    class Customer {
+        - id : int
+        - firstname : String
+        - lastname : String
+        - email : String
+
+        + getId() : int
+        + getFirstname() : int
+        + getLastname() : int
+        + getEmail() : int
+    }
+
+    class Operation {
+        - id : int
+        - type : String
+        - amount : BigDecimal
+        - date : Date
+        - sourceAccountId : int
+        - recipientAccountId : int
+
+        + getId() : int
+        + getType() : String
+        + getAmount() : BigDecimal
+        + getDate() : Date
+        + getSourceAccountId() : int
+        + getRecipientAccountId() : int
+    }
 
 }
+
+' ==========================================
+' COUCHE SERVICE
+' ==========================================
+
+
+package "Service" #DCFCE7 {
+
+    class CustomerService <<Service>> {
+        - customerDAO : CustomerDAO
+
+        + displayAccounts() : List<Account>
+
+    }
+
+    class BankAccountService <<Service>> {
+        - bankAccountDAO : BankAccountDAO
+        - customerDAO : CustomerDAO
+
+        + deposit(amount : BigDecimal) : void
+        + withdrawal(amount : BigDecimal) : void
+
+    }
+
+    class OperationService <<Service>> {
+        + saveOperation() : void
+    }
+
+}
+
+' ==========================================
+' COUCHE DAO
+' ==========================================
+
+package "DAO" #E0E7FF {
+
+    class CustomerDAO {
+        - databaseConnection : DatabaseConnection
+
+        + findAll() : List<Customer>
+        + findById(id : int) : Optional<Customer>
+    }
+
+    class AccountDAO {
+        - databaseConnection : DatabaseConnection
+
+        + findById(id : int) : Optional<Account>
+        + findByCustomerId(clientId : int) : List<Account>
+    }
+
+    class OperationDAO {
+        - databaseConnection : DatabaseConnection
+
+        + save(operation : Operation) : void
+        + findByAccountId(accountId : int) : List<Operation>
+    }
+
+}
+
+
+' ==========================================
+' EXCEPTIONS
+' ==========================================
+
+package "Exception" #FEE2E2 {
+
+    class RuntimeException <<external>>
+
+    class ClientNotFoundException <<Exception>>
+    class AccountNotFoundException <<Exception>>
+    class InsufficientBalanceException <<Exception>>
+
+
+    RuntimeException <|-- ClientNotFoundException
+    RuntimeException <|-- AccountNotFoundException
+    RuntimeException <|-- InsufficientBalanceException
+
+}
+
+
+' ==========================================
+' RELATIONS SERVICE / DAO
+' ==========================================
+
+CustomerService -down-> CustomerDAO
+BankAccountService -down-> AccountDAO
+BankAccountService -down-> CustomerDAO
+OperationService -down-> OperationDAO
+
+' ==========================================
+' RELATIONS DAO / SINGLETON
+' ==========================================
+
+CustomerDAO -down-> DatabaseConnection
+AccountDAO -down-> DatabaseConnection
+OperationDAO -down-> DatabaseConnection
+
+' ==========================================
+' RELATIONS DAO / MODEL
+' ==========================================
+
+CustomerDAO .right.> Customer
+AccountDAO .right.> Account
+OperationDAO .right.> Operation
+
+
+' ==========================================
+' RELATIONS ENTRE LES MODELES
+' ==========================================
+
+Customer "1" -- "0..*" Account : owns
+
+Account "0..1" -- "0..*" Operation : source
+Account "0..1" -- "0..*" Operation : recipient
+
+' ==========================================
+' RELATIONS MODEL / FACTORY
+' ==========================================
+
+Account -left-> BankAccountFactory
+BankAccountFactory-down->SavingsAccount
+BankAccountFactory-down->CurrentAccount
+
+' ==========================================
+' RELATIONS AVEC LES EXCEPTIONS
+' ==========================================
+
+CustomerService ..> ClientNotFoundException : throws
+
+BankAccountService ..> AccountNotFoundException : throws
+BankAccountService ..> InsufficientBalanceException : throws
+
+OperationService ..> AccountNotFoundException : throws
+
+' ==========================================
+' ORGANISATION VISUELLE - LIENS INVISIBLES
+' ==========================================
+
+CustomerService -[hidden]right-> BankAccountService
+BankAccountService -[hidden]right-> OperationService
+
+CustomerDAO -[hidden]right-> AccountDAO
+AccountDAO -[hidden]right-> OperationDAO
+
+
+@enduml
