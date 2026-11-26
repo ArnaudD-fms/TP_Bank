@@ -1,0 +1,27 @@
+@startuml
+
+title TP Bank - Diagramme de classes
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+
+top to bottom direction
+
+' ==========================================
+' CONNEXON A LA BDD - SINGLETON
+' ==========================================
+
+package "DatabaseConnection" {
+
+    class DatabaseConnection <<Singleton>> {
+        - {static} instance : DatabaseConnection
+        - url : String
+        - user : String
+        - password : String
+
+        - DatabaseConnection()
+        + {static} getInstance() : DatabaseConnection
+    }
+}
